@@ -55,7 +55,7 @@ These are **not** components you draw as a box on an architecture diagram. They 
 
 A CPU core executes **one instruction stream at a time**. Everything else is built on top of that fact:
 
-- With **one core**, the operating system creates the *illusion* of simultaneity by switching between tasks thousands of times per second. That is **concurrency without parallelism**.
+- With **one core**, the [operating system](operating-system.md) creates the *illusion* of simultaneity by switching between tasks thousands of times per second. That is **concurrency without parallelism**.
 - With **several cores**, tasks can truly run side by side. That is **parallelism**, and it needs a concurrent design to make use of it.
 
 ```mermaid

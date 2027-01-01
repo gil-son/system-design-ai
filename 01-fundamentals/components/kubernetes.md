@@ -19,6 +19,73 @@ A group of machines managed by Kubernetes is called a **cluster**. These are the
 | **Namespace** | A named section of the cluster that separates teams or environments |
 | **ConfigMap / Secret** | Settings and credentials given to pods, see [config & secrets](config-secrets.md) |
 
+#### Essential knowledge: The hierarchy
+
+Everything lives inside a **cluster**, and there are two ways to look at it. Both end at the same pods:
+
+- **Physical view, where it runs**: cluster → node → pod → container.
+- **Logical view, how it's organized**: cluster → namespace → workload → pod → container.
+
+```mermaid
+flowchart TB
+    C[Cluster]
+    C -->|physical| N1[Node 1]
+    C -->|physical| N2[Node 2]
+    C -->|logical| NS[Namespace<br/>production]
+    NS --> W[Workload<br/>Deployment shop-api]
+    N1 -->|runs| P1[Pod 1]
+    N2 -->|runs| P2[Pod 2]
+    W -->|manages| P1
+    W -->|manages| P2
+    P1 --> K1[Container<br/>shop-api]
+    P2 --> K2[Container<br/>shop-api]
+```
+
+**Reading the diagram:** each pod has two "parents". A **node** gives it CPU and memory, and a **workload** decides that it should exist. The two are independent: pods from the same namespace can be spread over many nodes, and one node can run pods from many namespaces. That is why a namespace is **not** a group of nodes.
+
+#### Essential knowledge: Cluster
+
+A cluster is a set of machines that you use **as if they were one**. You send a request to the cluster, not to a specific machine, and it finds a place to run it. It has two parts:
+
+- **Control plane**: decides what runs and where, and stores the cluster's state.
+- **Nodes**: run your applications.
+
+```mermaid
+flowchart LR
+    U[You<br/>kubectl] -->|I want 3 pods| CP
+    subgraph CL[Cluster]
+        CP[Control plane<br/>decides] --> N1[Node 1<br/>1 pod]
+        CP --> N2[Node 2<br/>1 pod]
+        CP --> N3[Node 3<br/>1 pod]
+    end
+```
+
+**Reading the diagram:** you only talk to the control plane. It spreads the pods over the nodes, so losing one machine doesn't take down the whole application.
+
+A cluster is also a strong **boundary**: a problem in one doesn't normally reach another. For this reason, many companies keep **production in its own cluster** and separate smaller things, such as teams, with namespaces.
+
+#### Essential knowledge: Node
+
+A node is **one machine** of the cluster, physical or virtual. It provides the CPU, memory and disk that pods use, and it can run **many pods**, from different applications:
+
+```mermaid
+flowchart TB
+    subgraph N[Node - 4 CPUs, 16 GiB]
+        K[kubelet<br/>starts and watches the pods]
+        K --> P1[Pod<br/>shop-api]
+        K --> P2[Pod<br/>web]
+        K --> P3[Pod<br/>worker]
+    end
+```
+
+**Reading the diagram:** an agent called **kubelet** runs on every node. It receives the list of pods assigned to that machine and keeps their containers running.
+
+- **Capacity is limited**: a pod must fit entirely on one node. A pod that requests 8 CPUs never runs on nodes with 4, no matter how many there are.
+- **Nodes fail**: their pods aren't moved. After about **5 minutes** without contact, by default, the workload creates new ones on other nodes.
+- **You rarely choose the node**: the scheduler does. When it matters, such as pods that need a GPU, you use labels to restrict the choice.
+
+> **Analogy — a city of food trucks.** The city (cluster) has several parking lots (nodes), each with limited space. The trucks (pods) park wherever there is room, and the city hall (control plane) decides where each one goes. If a lot closes, new trucks are sent to the others.
+
 #### Essential knowledge: Pod
 
 Kubernetes doesn't run containers directly. It runs **pods**. A pod wraps **one or more containers** that are always placed on the **same node** and share:

@@ -22,7 +22,7 @@ Different problems require different ways of saving data. The main models are:
 
 ### <img src="https://cdn-icons-png.flaticon.com/512/7963/7963858.png" width="80"/> Introduction
 
-A database is managed by a **Database Management System (DBMS)** — the software that sits between the application and the stored data. The DBMS handles how data is written to disk, how it is indexed for fast reads, how concurrent access is coordinated, and how the data survives crashes.
+A database is managed by a **Database Management System (DBMS)** — the software that sits between the application and the stored data. The DBMS handles how data is written to disk, how it is indexed for fast reads, how concurrent access is coordinated, and how the data survives crashes. When you host the database yourself, those files usually live on a [volume](volume.md).
 
 In a system design context, the database is usually the **source of truth**: the component that must not lose data and that every other component ultimately depends on. Because of that, choosing the right type of database — and understanding its guarantees — is one of the most important decisions in an architecture.
 

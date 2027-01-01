@@ -1,4 +1,4 @@
-# Phase 0/1 — Fundamentals (Software System Design)
+# Phase 1 — Fundamentals (Software System Design)
 
 Refresher material — most of this overlaps with existing production experience (Spring Boot, Kafka, Camel, Terraform, Kubernetes, financial systems at Santander/IBM). Move fast; don't over-invest here.
 
